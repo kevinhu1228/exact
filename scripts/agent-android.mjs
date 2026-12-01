@@ -1113,7 +1113,7 @@ function assembleApk(app, env, profile, writeLocks, bundle, abis, dirs, names, a
         const args = stageGpuLibraries(modules, jniLibs);
         if (triple === target) {
           gpuArgs = args;
-          mkdirSync(out, {recursive:true});
+          mkdirSync(out, {recursive:true}); stageAndroidActivitySchemas(receipt.androidOut, staged);
           for (const file of ['artifacts.json', 'compat.json', 'uses.txt', 'permissions.txt', 'app.module.json', 'app.sources.json']) {
             const path = resolve(receipt.androidOut, file);
             if (existsSync(path)) copyFileSync(path, resolve(out, file));
@@ -1153,7 +1153,7 @@ function assembleApk(app, env, profile, writeLocks, bundle, abis, dirs, names, a
   const started = new Date().toISOString(), uses = planUses(out);
   const kotlinRoots = [...READER_SOURCES, resolve(app.dir, 'modules/android')];
   const kotlin = {paths:kotlinRoots, missing:kotlinRoots.filter(path => !existsSync(path)), watchedDirectories:packageDirectories(kotlinRoots), products:[]};
-  copyStaticTreeIfPresent(resolve(app.dir, 'assets'), resolve(staged, 'assets/app/assets')); stageAndroidActivitySchemas(out, staged);
+  copyStaticTreeIfPresent(resolve(app.dir, 'assets'), resolve(staged, 'assets/app/assets'));
   // The modules' shader text (LLP 1030 D8), which the host registers from `shaders/` under the asset root.
   if (gpu.length) copyShaders(app, resolve(staged, 'assets/app/shaders'));
   // The library's baked identity is the one the APK installs under, as `assertAppleIdentity` holds an Apple build to it
