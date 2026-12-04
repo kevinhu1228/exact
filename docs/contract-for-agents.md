@@ -4374,10 +4374,14 @@ entry, built-in inputs only, one `@location(0) vec4f` output and at most one
 resource: a uniform struct at group 0, binding 0. Members may be `f32`, `i32`,
 `u32` or `vec2f`–`vec4f`, without aliases,
 `@align` or `@size`. `time` and `devicePixelRatio` must be `f32`; `resolution` must
-be `vec2f`. `src`, `maxFps`, `animationPlayState` and `alphaMode` are reserved surface
-arguments, and the compiler refuses a literal value of the last three that the surface would
-refuse. `alphaMode` is `"opaque"` (the default) or `"premultiplied"`, whose fragment returns
-colour already multiplied by alpha.
+be `vec2f`. `src`, `maxFps`, `animationPlayState`, `alphaMode` and `playbackRate` are
+reserved surface arguments, and the compiler refuses a literal value of the last four that
+the surface would refuse. `alphaMode` is `"opaque"` (the default) or `"premultiplied"`, whose
+fragment returns colour already multiplied by alpha. `playbackRate` is a number of at least
+0, and 1 when unsaid or `none`: the seconds `time` gains in each second the shader runs. A
+changed rate continues from the `time` the shader has reached, so the picture does not
+jump, where a uniform the shader multiplies by `time` moves the whole picture when it
+changes. At 0 `time` holds. A uniform member cannot be named `playbackRate`.
 Other named arguments bind members, with a CSS colour accepted for a `vec4f`.
 The compiler checks literal values and compares the uniform reader's layout with
 naga. Failures report `analyze-surface-shader` at the shader declaration or canvas,

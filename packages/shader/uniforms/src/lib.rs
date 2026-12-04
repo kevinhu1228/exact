@@ -6,7 +6,13 @@ pub use reader::parse;
 
 /// The surface's own arguments in positional order, which cannot name
 /// uniform members (LLP 1181 D1, D4).
-pub const ARGUMENTS: [&str; 4] = ["src", "maxFps", "animationPlayState", "alphaMode"];
+pub const ARGUMENTS: [&str; 5] = [
+    "src",
+    "maxFps",
+    "animationPlayState",
+    "alphaMode",
+    "playbackRate",
+];
 
 /// How the page composes the fragment's output: WebGPU's `GPUCanvasAlphaMode`
 /// (LLP 1181 D8).
@@ -48,13 +54,24 @@ pub fn alpha_mode(value: Value<'_>) -> Result<AlphaMode, String> {
     }
 }
 
-/// Checks a value of `maxFps`, `animationPlayState` or `alphaMode` as the
-/// surface reads it when bound: the build holds a literal to the same rule.
+/// `playbackRate`: seconds `time` gains in each second the shader runs, 1 when unsaid.
+pub fn playback_rate(value: Value<'_>) -> Result<f64, String> {
+    match value {
+        Value::Null => Ok(1.0),
+        Value::Number(n) if n >= 0.0 && n.is_finite() => Ok(n),
+        _ => Err("playbackRate: expected a number of at least 0".into()),
+    }
+}
+
+/// Checks a value of `maxFps`, `animationPlayState`, `alphaMode` or
+/// `playbackRate` as the surface reads it when bound: the build holds a
+/// literal to the same rule.
 pub fn check_argument(name: &str, value: Value<'_>) -> Result<(), String> {
     match name {
         "maxFps" => max_fps(value).map(drop),
         "animationPlayState" => animation_play_state(value).map(drop),
         "alphaMode" => alpha_mode(value).map(drop),
+        "playbackRate" => playback_rate(value).map(drop),
         _ => Ok(()),
     }
 }

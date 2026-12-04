@@ -45,6 +45,10 @@ To add a parameter, declare a member such as `speed: f32` in `Uniforms`, then su
 rate, and Reduce Motion holds it still. For texture channels or multiple passes, use the
 [Rust GPU surface](gpu-module.md).
 
+To change a running shader's speed, write `playbackRate=rate` beside `src`: `u.time` then
+gains `rate` seconds a second, and 0 holds it. A changed rate keeps the picture where it
+is. A member multiplied by `u.time` makes the picture jump when it changes.
+
 A shader's canvas is opaque: the alpha it returns is ignored. For a soft or irregular edge
 over the page, write `alphaMode="premultiplied"` beside `src` (WebGPU's
 [canvas alpha mode](https://www.w3.org/TR/webgpu/#enumdef-gpucanvasalphamode)) and return

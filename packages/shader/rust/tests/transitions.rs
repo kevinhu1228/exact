@@ -1,7 +1,7 @@
 use exact_gpu::{fixture, Frame, Module, Registry};
 
 static REGISTRY: Registry = Registry {
-    surfaces: &[("shader", 4, exact_shader::surface)],
+    surfaces: &[("shader", 5, exact_shader::surface)],
     shaders: &[],
 };
 
@@ -212,4 +212,22 @@ fn source_binding_and_picture_transitions_publish_only_the_current_picture() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn a_named_playback_rate_binds_and_a_refused_one_names_its_rule() {
+    let mut module = Module::new(&REGISTRY);
+    let id = module.create_headless("shader").unwrap();
+    for accepted in ["2", "0", "null"] {
+        let bind = format!(r#"{{"src":"assets/a.wgsl","playbackRate":{accepted}}}"#);
+        assert!(module.bind_json(id, &bind, Some(0.)), "{accepted}");
+    }
+    for refused in ["-1", "\"fast\"", "true"] {
+        let bind = format!(r#"{{"src":"assets/a.wgsl","playbackRate":{refused}}}"#);
+        assert!(!module.bind_json(id, &bind, Some(0.)), "{refused}");
+        assert_eq!(
+            module.take_error(),
+            "playbackRate: expected a number of at least 0"
+        );
+    }
 }
